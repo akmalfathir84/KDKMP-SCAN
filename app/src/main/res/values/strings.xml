@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">PindaiKTP</string>
+    <string name="privacy_notice_short">Foto hasil scan tidak disimpan — hanya membaca No. KK, NIK, dan Nama.</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_profile">Profil</string>
+    <string name="action_scan_ktp">Scan KTP</string>
+    <string name="action_scan_kk">Scan KK</string>
+    <string name="action_upload_photo">Upload Foto Galeri</string>
+    <string name="action_manual_input">Input Manual</string>
+    <string name="action_export_pdf">Ekspor PDF</string>
+    <string name="action_save_and_sync">Simpan Data</string>
+    <string name="action_retry_sync">Kirim Ulang</string>
+    <string name="action_sign_in_google">Masuk dengan Akun Google</string>
+    <string name="action_sign_out">Keluar Akun</string>
+    <string name="status_synced">Tersinkron ke Spreadsheet</string>
+    <string name="status_pending">Menunggu Sinkronisasi</string>
+    <string name="error_generic">Terjadi kesalahan. Silakan coba lagi.</string>
+</resources>

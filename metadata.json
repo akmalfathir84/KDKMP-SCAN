@@ -1,0 +1,6 @@
+{
+  "name": "PindaiKTP",
+  "description": "Aplikasi pemindai KTP dan Kartu Keluarga yang mengekstrak No. KK, NIK, dan Nama tanpa menyimpan foto hasil scan, lengkap dengan verifikasi data, riwayat sinkronisasi Google Spreadsheet, database cloud real-time, dan ekspor PDF offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,124 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidScanRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.docType is string && data.docType in ['KTP', 'KK'] &&
+             data.noKk is string && data.noKk.size() <= 32 &&
+             data.nik is string && data.nik.size() <= 32 &&
+             (data.noKk.size() > 0 || data.nik.size() > 0) &&
+             data.nama is string && data.nama.size() >= 1 && data.nama.size() <= 120 &&
+             data.source is string && data.source in ['KAMERA', 'GALERI', 'MANUAL'] &&
+             data.sheetSynced is bool &&
+             (!('sheetSyncedAt' in data) || (data.sheetSyncedAt is timestamp && data.sheetSyncedAt <= request.time)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidProfileSettings(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.adminDisplayName is string && data.adminDisplayName.size() <= 80 &&
+             data.spreadsheetName is string && data.spreadsheetName.size() <= 120 &&
+             data.spreadsheetUrl is string && data.spreadsheetUrl.size() <= 500 &&
+             data.webhookUrl is string && data.webhookUrl.size() <= 500 &&
+             data.autoSyncEnabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/scan_records/{recordId} {
+      allow get: if isOwner(userId) && isValidId(recordId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(recordId) &&
+                       isValidScanRecord(incoming()) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'docType', 'noKk', 'nik', 'nama',
+                         'source', 'sheetSynced', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'docType', 'noKk', 'nik', 'nama',
+                         'source', 'sheetSynced', 'sheetSyncedAt', 'notes',
+                         'createdAt', 'updatedAt'
+                       ]);
+
+      allow update: if isSignedIn() &&
+                       isValidId(recordId) &&
+                       isValidScanRecord(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'docType', 'noKk', 'nik', 'nama', 'source',
+                         'sheetSynced', 'sheetSyncedAt', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(recordId);
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId) && docId == 'settings';
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(docId) &&
+                       docId == 'settings' &&
+                       isValidProfileSettings(incoming()) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'adminDisplayName', 'spreadsheetName',
+                         'spreadsheetUrl', 'webhookUrl', 'autoSyncEnabled',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'adminDisplayName', 'spreadsheetName',
+                         'spreadsheetUrl', 'webhookUrl', 'autoSyncEnabled',
+                         'createdAt', 'updatedAt'
+                       ]);
+
+      allow update: if isSignedIn() &&
+                       isValidId(docId) &&
+                       docId == 'settings' &&
+                       isValidProfileSettings(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'adminDisplayName', 'spreadsheetName',
+                         'spreadsheetUrl', 'webhookUrl', 'autoSyncEnabled',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(docId) && docId == 'settings';
+    }
+  }
+}

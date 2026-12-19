@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "ScanRecord": {
+      "title": "ScanRecord",
+      "description": "Data hasil pemindaian KTP atau Kartu Keluarga (hanya No. KK, NIK, dan Nama tanpa menyimpan file foto).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik akun Google yang terautentikasi."
+        },
+        "docType": {
+          "type": "string",
+          "enum": ["KTP", "KK"],
+          "description": "Jenis dokumen yang dipindai."
+        },
+        "noKk": {
+          "type": "string",
+          "description": "Nomor Kartu Keluarga (16 digit jika tersedia)."
+        },
+        "nik": {
+          "type": "string",
+          "description": "Nomor Induk Kependudukan (16 digit jika tersedia)."
+        },
+        "nama": {
+          "type": "string",
+          "description": "Nama lengkap atau nama kepala keluarga hasil ekstraksi."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["KAMERA", "GALERI", "MANUAL"],
+          "description": "Sumber pembacaan data."
+        },
+        "sheetSynced": {
+          "type": "boolean",
+          "description": "True hanya jika data berhasil dikirim ke Google Spreadsheet."
+        },
+        "sheetSyncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat berhasil tersinkronisasi ke Google Spreadsheet (diisi FieldValue.serverTimestamp())."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Catatan verifikasi opsional dari admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan data (wajib FieldValue.serverTimestamp(), tidak dapat diubah)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir (wajib FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "docType",
+        "noKk",
+        "nik",
+        "nama",
+        "source",
+        "sheetSynced",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProfileSettings": {
+      "title": "ProfileSettings",
+      "description": "Pengaturan profil admin dan koneksi Google Drive Spreadsheet per akun Google.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik akun Google."
+        },
+        "adminDisplayName": {
+          "type": "string",
+          "description": "Nama tampilan admin."
+        },
+        "spreadsheetName": {
+          "type": "string",
+          "description": "Nama lembar kerja Google Spreadsheet tujuan."
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "description": "Tautan Google Spreadsheet di Google Drive."
+        },
+        "webhookUrl": {
+          "type": "string",
+          "description": "URL Google Apps Script Web App untuk sinkronisasi real-time."
+        },
+        "autoSyncEnabled": {
+          "type": "boolean",
+          "description": "Status sinkronisasi otomatis saat menyimpan hasil scan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan pengaturan (wajib FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan pengaturan (wajib FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "adminDisplayName",
+        "spreadsheetName",
+        "spreadsheetUrl",
+        "webhookUrl",
+        "autoSyncEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/scan_records/{recordId}": {
+      "schema": { "$ref": "#/entities/ScanRecord" },
+      "description": "Koleksi riwayat hasil scan KTP dan Kartu Keluarga milik setiap pengguna terautentikasi."
+    },
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/ProfileSettings" },
+      "description": "Dokumen pengaturan koneksi Spreadsheet dan profil admin (docId = 'settings')."
+    }
+  }
+}
